@@ -15,11 +15,7 @@ let webstore = new Vue({
             address: '',
             city: '',
             country: '',
-            zip: '',
-            method: 'Home',
-            sendGift: 'Send as gift',
-            dontsendGift: 'Do not send as gift',
-            gift: 'Do not send as gift'
+            zip: ''
         },
         // Country codes used as select values; their labels are shown to the customer.
         country: {
@@ -28,7 +24,7 @@ let webstore = new Vue({
             WLS: 'Wales',
             NIR: 'Northern Ireland'
         },
-        products: products, // Product catalogue loaded from assets/products.js.
+        lessons: lessons, // Lesson catalogue loaded from assets/lessons.js.
         cart: [], // Stores one product ID per space; repeated IDs represent quantities.
         sortAttribute: 'title', // Selected attribute to sort by: 'title', 'price', 'spaces', 'subject', 'location', 'instructor'
         sortOrder: 'asc', // Selected order: 'asc' (Alphabetic / Ascending) or 'desc' (Reverse / Descending)
@@ -93,7 +89,7 @@ let webstore = new Vue({
         },
         // Prevent the cart quantity from exceeding the product's available inventory.
         canAddToCart: function(product) {
-            return product.availableInventory > this.cartCount(product.id);
+            return product.space > this.cartCount(product.id);
         },
         // Count how many spaces for a particular product are currently in the cart.
         cartCount: function(id) {
@@ -118,8 +114,6 @@ let webstore = new Vue({
                 this.order.city = '';
                 this.order.country = '';
                 this.order.zip = '';
-                this.order.gift = 'Do not send as gift';
-                this.order.method = 'Home';
                 this.currentView = 'main';
             }
         },
@@ -154,13 +148,13 @@ let webstore = new Vue({
                 let id = this.cart[i];
                 if (!seen[id]) {
                     seen[id] = true;
-                    let product = this.products.find(function(p) {
+                    let product = this.lessons.find(function(p) {
                         return p.id === id;
                     });
                     if (product) {
                         let qty = this.cartCount(id);
                         items.push({
-                            product: product,
+                            lesson: product,
                             quantity: qty,
                             subtotal: product.price * qty
                         });
@@ -174,7 +168,7 @@ let webstore = new Vue({
             let total = 0;
             for (let i = 0; i < this.cart.length; i++) {
                 let id = this.cart[i];
-                let product = this.products.find(function(p) {
+                let product = this.lessons.find(function(p) {
                     return p.id === id;
                 });
                 if (product) {
@@ -195,33 +189,33 @@ let webstore = new Vue({
         isOrderValid: function() {
             return this.isNameValid && this.isPhoneValid && this.cart.length > 0;
         },
-        // Unique subjects derived reactively from products catalogue
+        // Unique subjects derived reactively from lessons catalogue
         uniqueSubjects: function() {
             let subjects = [];
-            for (let i = 0; i < this.products.length; i++) {
-                let s = this.products[i].subject;
+            for (let i = 0; i < this.lessons.length; i++) {
+                let s = this.lessons[i].subject;
                 if (s && subjects.indexOf(s) === -1) {
                     subjects.push(s);
                 }
             }
             return subjects.sort();
         },
-        // Unique locations derived reactively from products catalogue
+        // Unique locations derived reactively from lessons catalogue
         uniqueLocations: function() {
             let locations = [];
-            for (let i = 0; i < this.products.length; i++) {
-                let loc = this.products[i].location;
+            for (let i = 0; i < this.lessons.length; i++) {
+                let loc = this.lessons[i].location;
                 if (loc && locations.indexOf(loc) === -1) {
                     locations.push(loc);
                 }
             }
             return locations.sort();
         },
-        // Unique instructors derived reactively from products catalogue
+        // Unique instructors derived reactively from lessons catalogue
         uniqueInstructors: function() {
             let instructors = [];
-            for (let i = 0; i < this.products.length; i++) {
-                let inst = this.products[i].instructor || this.products[i].Instructor;
+            for (let i = 0; i < this.lessons.length; i++) {
+                let inst = this.lessons[i].instructor || this.lessons[i].Instructor;
                 if (inst && instructors.indexOf(inst) === -1) {
                     instructors.push(inst);
                 }
@@ -235,23 +229,23 @@ let webstore = new Vue({
                    this.selectedInstructor !== 'all';
         },
         // Filter and sort the lessons reactively according to active criteria
-        sortedProducts: function() {
-            let productsArray = this.products.slice(0);
+        sortedLessons: function() {
+            let lessonsArray = this.lessons.slice(0);
 
             // Filter: display only the selected subject
             if (this.selectedSubject !== 'all') {
-                productsArray = productsArray.filter(p => p.subject === this.selectedSubject);
+                lessonsArray = lessonsArray.filter(lesson => lesson.subject === this.selectedSubject);
             }
 
             // Filter: display only the selected location
             if (this.selectedLocation !== 'all') {
-                productsArray = productsArray.filter(p => p.location === this.selectedLocation);
+                lessonsArray = lessonsArray.filter(lesson => lesson.location === this.selectedLocation);
             }
 
             // Filter: display only the selected instructor
             if (this.selectedInstructor !== 'all') {
-                productsArray = productsArray.filter(p => {
-                    let inst = p.instructor || p.Instructor;
+                lessonsArray = lessonsArray.filter(lesson => {
+                    let inst = lesson.instructor || lesson.Instructor;
                     return inst === this.selectedInstructor;
                 });
             }
@@ -260,12 +254,12 @@ let webstore = new Vue({
             let attribute = this.sortAttribute;
             let order = this.sortOrder === 'desc' ? -1 : 1;
 
-            return productsArray.sort((a, b) => {
+            return lessonsArray.sort((a, b) => {
                 let aVal, bVal;
 
                 if (attribute === 'spaces') {
-                    aVal = a.availableInventory - this.cartCount(a.id);
-                    bVal = b.availableInventory - this.cartCount(b.id);
+                    aVal = a.space - this.cartCount(a.id);
+                    bVal = b.space - this.cartCount(b.id);
                 } else if (attribute === 'instructor') {
                     aVal = a.instructor || a.Instructor || '';
                     bVal = b.instructor || b.Instructor || '';
