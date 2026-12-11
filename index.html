@@ -106,6 +106,16 @@
                                 <span class="sidebar-group-label"><i class="fas fa-filter"></i> Filters</span>
 
                                 <div class="filter-field">
+                                    <label for="search-box">Search</label>
+                                    <div class="search-row">
+                                        <input id="search-box" v-model="searchQuery" v-on:input="searchLessons" placeholder="Search lessons..."/>
+                                        <button v-if="searchQuery" v-on:click="clearSearch" class="reset-link-btn" title="Clear search">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="filter-field">
                                     <label for="filter-subject">Subject</label>
                                     <select id="filter-subject" v-model="selectedSubject" class="filter-select">
                                         <option value="all">All Subjects</option>
