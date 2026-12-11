@@ -31,6 +31,7 @@ let webstore = new Vue({
         lessons: [], // Lesson catalogue loaded from backend API (GET /lessons)
         instructors: [], // Instructor catalogue loaded from backend API (GET /instructors)
         cart: [], // Stores one product ID per space; repeated IDs represent quantities.
+        searchQuery: '',
         sortAttribute: 'title', // Selected attribute to sort by: 'title', 'price', 'spaces', 'subject', 'location', 'instructor'
         sortOrder: 'asc', // Selected order: 'asc' (Alphabetic / Ascending) or 'desc' (Reverse / Descending)
         selectedSubject: 'all', // Filter: 'all' or specific subject name
@@ -197,6 +198,10 @@ let webstore = new Vue({
             this.selectedLocation = 'all';
             this.selectedInstructor = 'all';
             this.selectedInstructorId = 'all';
+            this.searchQuery = '';
+        },
+        clearSearch: function() {
+            this.searchQuery = '';
         }
     },
     // Derived values are recalculated by Vue when their reactive dependencies change.
@@ -303,7 +308,8 @@ let webstore = new Vue({
         },
         // Check if any filter is currently active
         isFiltered: function() {
-            return this.selectedSubject !== 'all' ||
+            return this.searchQuery.trim() !== '' ||
+                   this.selectedSubject !== 'all' ||
                    this.selectedLocation !== 'all' ||
                    this.selectedInstructor !== 'all' ||
                    this.selectedInstructorId !== 'all';
@@ -311,6 +317,23 @@ let webstore = new Vue({
         // Filter and sort the lessons reactively according to active criteria
         sortedLessons: function() {
             let lessonsArray = this.lessons.slice(0);
+
+            const searchTerm = this.searchQuery.trim().toLowerCase();
+            if (searchTerm) {
+                lessonsArray = lessonsArray.filter(lesson => {
+                    const searchableValues = [
+                        lesson.title,
+                        lesson.subject,
+                        lesson.location,
+                        lesson.instructor || lesson.Instructor,
+                        lesson.level,
+                        Array.isArray(lesson.topics) ? lesson.topics.join(' ') : lesson.topics
+                    ];
+                    return searchableValues
+                        .map(value => value == null ? '' : String(value).toLowerCase())
+                        .some(value => value.includes(searchTerm));
+                });
+            }
 
             // Filter: display only the selected subject
             if (this.selectedSubject !== 'all') {
