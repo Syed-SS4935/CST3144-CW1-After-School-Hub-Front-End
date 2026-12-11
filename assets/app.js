@@ -1,3 +1,6 @@
+// Backend API base URL — your Render backend URL
+const API_BASE = 'https://m01039337-after-school-onrender-com.onrender.com';
+
 // Create the Vue application and connect it to the #app element.
 let webstore = new Vue({
     el: '#app',
@@ -5,6 +8,7 @@ let webstore = new Vue({
         // Reactive state shared by the lesson list, cart, and checkout views.
         currentView: 'main', // Active screen: lesson catalogue, cart, or checkout.
         sitename: 'After School Hub',
+        loading: true, // True while lessons are being fetched from the backend
         // Customer and delivery information bound to the checkout form.
         // firstName and lastName are derived from name by the watcher below.
         order: {
@@ -24,13 +28,20 @@ let webstore = new Vue({
             WLS: 'Wales',
             NIR: 'Northern Ireland'
         },
-        lessons: lessons, // Lesson catalogue loaded from assets/lessons.js.
+        lessons: [], // Lesson catalogue loaded from backend API (GET /lessons)
+        instructors: [], // Instructor catalogue loaded from backend API (GET /instructors)
         cart: [], // Stores one product ID per space; repeated IDs represent quantities.
         sortAttribute: 'title', // Selected attribute to sort by: 'title', 'price', 'spaces', 'subject', 'location', 'instructor'
         sortOrder: 'asc', // Selected order: 'asc' (Alphabetic / Ascending) or 'desc' (Reverse / Descending)
         selectedSubject: 'all', // Filter: 'all' or specific subject name
         selectedLocation: 'all', // Filter: 'all' or specific location name
-        selectedInstructor: 'all' // Filter: 'all' or specific instructor name
+        selectedInstructor: 'all', // Filter: 'all' or specific instructor name
+        selectedInstructorId: 'all', // Filter: 'all' or specific instructor ID
+    },
+    // Fetch lessons and instructors from the backend when the app is created.
+    created: function() {
+        this.fetchLessons();
+        this.fetchInstructors();
     },
     // Keep firstName and lastName in sync when the full name changes.
     watch: {
@@ -48,6 +59,31 @@ let webstore = new Vue({
     },
     // Event handlers invoked by buttons in the HTML template.
     methods: {
+        // Fetch lessons from the backend API (GET /lessons).
+        fetchLessons: function() {
+            fetch(`${API_BASE}/lessons`)
+                .then(response => response.json())
+                .then(data => {
+                    this.lessons = data;
+                    this.loading = false;
+                })
+                .catch(error => {
+                    console.error('Error fetching lessons:', error);
+                    this.loading = false;
+                    alert('Failed to load lessons from the server. Please make sure the backend is running.');
+                });
+        },
+        // Fetch instructors from the backend API (GET /instructors)
+        fetchInstructors: function() {
+            fetch(`${API_BASE}/instructors`)
+                .then(response => response.json())
+                .then(data => {
+                    this.instructors = data;
+                })
+                .catch(error => {
+                    console.error('Error fetching instructors:', error);
+                });
+        },
         // Open the cart from the catalogue when it is non-empty; otherwise return to the catalogue.
         toggleCart: function() {
             if (this.currentView === 'main') {
@@ -101,20 +137,58 @@ let webstore = new Vue({
             }
             return count;
         },
-        // Validate the order, show a confirmation, and reset the local demo state.
+        // Validate the order, submit it (POST /orders), update lesson spaces (PUT /lessons/:id), and reset the local state.
         submitForm: function() {
             if (this.isOrderValid) {
-                alert('Order submitted successfully! Thank you for your purchase.');
-                this.cart = [];
-                this.order.name = '';
-                this.order.phone = '';
-                this.order.firstName = '';
-                this.order.lastName = '';
-                this.order.address = '';
-                this.order.city = '';
-                this.order.country = '';
-                this.order.zip = '';
-                this.currentView = 'main';
+                const orderData = {
+                    name: this.order.name.trim(),
+                    phone: this.order.phone.trim(),
+                    lessonIds: this.cart,
+                    spaces: this.cart.length
+                };
+
+                fetch(`${API_BASE}/orders`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(orderData)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    // Decrement lesson spaces on the backend via PUT
+                    const uniqueIds = [...new Set(this.cart)];
+                    const updatePromises = uniqueIds.map(id => {
+                        const lesson = this.lessons.find(l => l.id === id);
+                        const newSpace = lesson.space - this.cartCount(id);
+                        return fetch(`${API_BASE}/lessons/${id}`, {
+                            method: 'PUT',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({ space: newSpace })
+                        });
+                    });
+
+                    return Promise.all(updatePromises);
+                })
+                .then(() => {
+                    alert('Order submitted successfully! Thank you for your purchase.');
+                    this.cart = [];
+                    this.order.name = '';
+                    this.order.phone = '';
+                    this.order.firstName = '';
+                    this.order.lastName = '';
+                    this.order.address = '';
+                    this.order.city = '';
+                    this.order.country = '';
+                    this.order.zip = '';
+                    this.currentView = 'main';
+                })
+                .catch(error => {
+                    console.error('Error submitting order:', error);
+                    alert('Failed to submit order. Please make sure the backend is running.');
+                });
             }
         },
         // Reset all catalogue filter dropdowns to show all lessons.
@@ -122,6 +196,7 @@ let webstore = new Vue({
             this.selectedSubject = 'all';
             this.selectedLocation = 'all';
             this.selectedInstructor = 'all';
+            this.selectedInstructorId = 'all';
         }
     },
     // Derived values are recalculated by Vue when their reactive dependencies change.
@@ -222,11 +297,16 @@ let webstore = new Vue({
             }
             return instructors.sort();
         },
+        // Unique instructors data from instructors catalogue
+        uniqueInstructorsData: function() {
+            return this.instructors.slice(0).sort((a, b) => a.firstName.localeCompare(b.firstName));
+        },
         // Check if any filter is currently active
         isFiltered: function() {
             return this.selectedSubject !== 'all' ||
                    this.selectedLocation !== 'all' ||
-                   this.selectedInstructor !== 'all';
+                   this.selectedInstructor !== 'all' ||
+                   this.selectedInstructorId !== 'all';
         },
         // Filter and sort the lessons reactively according to active criteria
         sortedLessons: function() {
@@ -248,6 +328,11 @@ let webstore = new Vue({
                     let inst = lesson.instructor || lesson.Instructor;
                     return inst === this.selectedInstructor;
                 });
+            }
+
+            // Filter: display only the selected instructor (by ID)
+            if (this.selectedInstructorId !== 'all') {
+                lessonsArray = lessonsArray.filter(lesson => lesson.instructorId === parseInt(this.selectedInstructorId));
             }
 
             // Sort the filtered list

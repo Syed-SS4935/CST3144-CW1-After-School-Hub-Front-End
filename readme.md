@@ -23,12 +23,12 @@ An interactive after-school educational course booking web application built wit
 
 ### 1. Lesson Catalogue
 
-- **Reactive Rendering:** Lessons are dynamically rendered using Vue's `v-for` directive from `assets/products.js`.
+- **Reactive Rendering:** Lessons are dynamically rendered using Vue's `v-for` directive from the backend REST API (`GET /lessons`). The backend URL is configured via the `API_BASE` constant in `assets/app.js`.
 - **Lesson Information:** Each lesson displays:
   - Subject and title
   - Location
   - Price (GBP £)
-  - Spaces remaining (live calculation: `availableInventory - cartCount`)
+  - Spaces remaining (live calculation: `space - cartCount`)
   - Instructor name, difficulty level, and topics covered
   - Course icon / image and star rating
 - **Inventory Tracking:**
@@ -75,7 +75,7 @@ An interactive after-school educational course booking web application built wit
   - Real-time visual feedback indicators (green checkmark for valid inputs, red alert for invalid inputs).
 - **Order Placement:** The **"Place Order"** button remains strictly disabled until valid name and phone values are supplied and the cart is not empty.
 - **Live Order Preview:** Displays an immediate summary of ordered items, total cost, and entered customer details.
-- **Confirmation:** Submitting the order displays an alert confirmation and resets the cart and form state.
+- **Confirmation:** Submitting the order sends it to the backend (`POST /orders`), updates lesson spaces (`PUT /lessons/:id`), displays an alert confirmation, and resets the cart and form state.
 
 ---
 
@@ -85,7 +85,7 @@ An interactive after-school educational course booking web application built wit
 - **Markup & Structure:** HTML5
 - **Styling:** CSS3 (Custom CSS featuring CSS Grid, Flexbox, and sticky positioning)
 - **Icons:** [Font Awesome 5](https://fontawesome.com/) & [Icons8](https://icons8.com/)
-- **Data Source:** Vanilla JavaScript (`products.js`)
+- **Data Source:** Backend REST API (Express.js + MongoDB, hosted on Render)
 
 ---
 
@@ -95,7 +95,8 @@ An interactive after-school educational course booking web application built wit
 CST3144-CW1/
 ├── assets/
 │   ├── app.js             # Vue.js application instance, data state, methods & computed properties
-│   ├── products.js        # Lesson data array (topics, instructor, price, inventory, location, etc.)
+│   │                      # (includes API_BASE pointing at the Render backend)
+│   ├── lessons.js         # Legacy local lesson data (no longer loaded; lessons come from the API)
 │   └── style.css          # Custom stylesheet for catalogue layout, cart, checkout, and responsive design
 ├── index.html             # Main single-page application entry point
 ├── package.json           # Project manifest

@@ -11,8 +11,6 @@
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css">
         <!-- Load CSS -->
         <link rel="stylesheet" href="assets/style.css">
-        <!-- Load the lessons array -->
-        <script src="assets/lessons.js"></script>
         <link rel="icon" href="data:,">
     </head>
     <body>
@@ -33,8 +31,14 @@
             </header>
 
             <main>
+                <!-- Loading state while fetching lessons from backend -->
+                <div v-if="loading" class="loading-state">
+                    <i class="fas fa-circle-notch fa-spin"></i>
+                    <h2>Loading lessons...</h2>
+                </div>
+
                 <!-- Main Page -->
-                <div v-if="currentView === 'main'" class="catalogue-layout">
+                <div v-if="currentView === 'main' && !loading" class="catalogue-layout">
                     <!-- Lessons Main Content (Left) -->
                     <div class="catalogue-content">
                         <!-- Top status bar with results count and filter reset -->
@@ -57,7 +61,8 @@
                                 <!-- The description may contain HTML markup; only use trusted product data here -->
                                 <p class="description" v-html="lesson.description"></p>
                                 <p class="subject">Subject: {{ lesson.subject }}</p>
-                                <p class="instructor">Instructor: {{ lesson.instructor || lesson.Instructor }}</p>
+                                <p class="instructor-name">Instructor: {{ lesson.instructor || lesson.Instructor }}</p>
+                                <p class="instructor-full-name">{{ lesson.instructorId ? (uniqueInstructorsData.find(i => i.id === lesson.instructorId) ? uniqueInstructorsData.find(i => i.id === lesson.instructorId).firstName + ' ' + uniqueInstructorsData.find(i => i.id === lesson.instructorId).lastName : '') : '' }}</p>
                                 <p class="level">Level: {{ lesson.level }}</p>
                                 <p class="topics">Topics: {{ lesson.topics.join(', ') }}</p>
                                 <p class="location"><i class="fas fa-map-marker-alt"></i> Location: {{ lesson.location }}</p>
@@ -121,6 +126,13 @@
                                     <select id="filter-instructor" v-model="selectedInstructor" class="filter-select">
                                         <option value="all">All Instructors</option>
                                         <option v-for="inst in uniqueInstructors" :key="inst" :value="inst">{{ inst }}</option>
+                                    </select>
+                                </div>
+                                <div class="filter-field">
+                                    <label for="filter-instructor-id">Instructor</label>
+                                    <select id="filter-instructor-id" v-model="selectedInstructorId" class="filter-select">
+                                        <option value="all">All Instructors</option>
+                                        <option v-for="instructor in uniqueInstructorsData" :key="instructor.id" :value="instructor.id">{{ instructor.firstName }} {{ instructor.lastName }}</option>
                                     </select>
                                 </div>
                             </div>
