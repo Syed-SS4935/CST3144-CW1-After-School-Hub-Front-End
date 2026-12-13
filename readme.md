@@ -4,18 +4,31 @@ An interactive after-school educational course booking web application built wit
 
 ---
 
+## Links
+
+| | |
+| --- | --- |
+| Live Web App | [GitHub Pages](https://github.com/Syed-SS4935/CST3144-CW1-After-School-Hub-Front-End) |
+| Front-end | [GitHub Repository](https://github.com/Syed-SS4935/CST3144-CW1-After-School-Hub-Front-End) |
+| Back-end | [GitHub Repository](https://github.com/Syed-SS4935/CST3144-CW1-After-School-Hub-Back-End) |
+| Back-end API | [render.com](https://m01039337-after-school-onrender-com.onrender.com) |
+
+---
+
 ## Table of Contents
 
-- [Features](#features)
-  - [1. Lesson Catalogue](#1-lesson-catalogue)
-  - [2. Multi-Attribute Sorting](#2-multi-attribute-sorting)
-  - [3. Dynamic Filtering](#3-dynamic-filtering)
-  - [4. Shopping Cart Management](#4-shopping-cart-management)
-  - [5. Checkout & Validation](#5-checkout--validation)
-- [Technology Stack](#technology-stack)
-- [Project Structure](#project-structure)
-- [Getting Started](#getting-started)
-- [Attribution & Credits](#attribution--credits)
+- [After School Hub](#after-school-hub)
+  - [Links](#links)
+  - [Table of Contents](#table-of-contents)
+  - [Features](#features)
+    - [1. Lesson Catalogue](#1-lesson-catalogue)
+    - [2. Multi-Attribute Sorting](#2-multi-attribute-sorting)
+    - [3. Dynamic Filtering](#3-dynamic-filtering)
+    - [4. Shopping Cart Management](#4-shopping-cart-management)
+    - [5. Checkout \& Validation](#5-checkout--validation)
+  - [Technology Stack](#technology-stack)
+  - [Project Structure](#project-structure)
+  - [Attribution \& Credits](#attribution--credits)
 
 ---
 
@@ -105,33 +118,7 @@ CST3144-CW1/
 
 ---
 
-## Getting Started
-
-### Prerequisites
-
-No build step or package installation is required to run the client-side application. A modern web browser (Google Chrome, Firefox, Safari, or Microsoft Edge) is all that is needed.
-
-### Running the Application
-
-1. **Directly via Browser:**
-   - Double-click `index.html` or right-click and choose **Open with** -> your preferred web browser.
-
-2. **Using a Local Development Server (Recommended):**
-   - **VS Code Live Server:** Right-click `index.html` in VS Code and select **"Open with Live Server"**.
-   - **Node.js `serve` / `http-server`:**
-     ```bash
-     npx serve .
-     ```
-   - **Python:**
-     ```bash
-     python -m http.server 8000
-     ```
-   - Navigate to `http://localhost:8000` (or the port indicated) in your web browser.
-
----
-
 ## Attribution & Credits
 
-- Coursework coursework specification: Middlesex University Dubai — CST3144 Full Stack Development.
 - Course subject icons: [Icons8](https://icons8.com/).
 - UI icons and glyphs: [Font Awesome](https://fontawesome.com/).
