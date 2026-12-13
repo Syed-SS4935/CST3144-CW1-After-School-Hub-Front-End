@@ -8,7 +8,7 @@ An interactive after-school educational course booking web application built wit
 
 | | |
 | --- | --- |
-| Live Web App | [GitHub Pages](https://github.com/Syed-SS4935/CST3144-CW1-After-School-Hub-Front-End) |
+| Live Web App | [GitHub Pages](https://syed-ss4935.github.io/CST3144-CW1-After-School-Hub-Front-End/) |
 | Front-end | [GitHub Repository](https://github.com/Syed-SS4935/CST3144-CW1-After-School-Hub-Front-End) |
 | Back-end | [GitHub Repository](https://github.com/Syed-SS4935/CST3144-CW1-After-School-Hub-Back-End) |
 | Back-end API | [render.com](https://m01039337-after-school-onrender-com.onrender.com) |
